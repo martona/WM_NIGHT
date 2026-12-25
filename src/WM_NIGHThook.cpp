@@ -111,6 +111,10 @@ namespace
     {
         umbra::initDarkMode();
         umbra::setDarkModeConfig(static_cast<UINT>(umbra::DarkModeType::dark));
+        // umbra's default darkColors.linkText is yellow (0xFFFF00), which tints
+        // Control Panel links (CONTROLPANELSTYLE), TaskDialog main instructions,
+        // and COLOR_HOTLIGHT yellow. Set a readable dark-mode blue instead.
+        umbra::setLinkTextColor(RGB(0x60, 0xCD, 0xFF));
         setProcessWideColorHook();        // GetSysColor / GetSysColorBrush inline (Detours)
         setProcessWideThemeColorHook();   // uxtheme Open/GetThemeColor/DrawThemeBackground (Detours)
         return TRUE;
