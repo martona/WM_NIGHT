@@ -96,21 +96,35 @@ namespace
     }
 
     // ---- hook bodies --------------------------------------------------------
+    // Keep the OS selection colors (COLOR_HIGHLIGHT / COLOR_HIGHLIGHTTEXT) so
+    // selected text in edit boxes (e.g. Run dialog) and classic controls stays
+    // the system highlight blue instead of umbra's gray hotBackground (0x454545).
+    bool KeepSystemColor(int nIndex) noexcept
+    {
+        return nIndex == COLOR_HIGHLIGHT || nIndex == COLOR_HIGHLIGHTTEXT;
+    }
+
     // The colour decision is the library's (umbra::darkSysColor); we only serve
     // it through the export and fall through to the trampoline otherwise.
     DWORD WINAPI HookGetSysColor(int nIndex)
     {
-        COLORREF c{};
-        if (umbra::darkSysColor(nIndex, c))
-            return c;
+        if (!KeepSystemColor(nIndex))
+        {
+            COLORREF c{};
+            if (umbra::darkSysColor(nIndex, c))
+                return c;
+        }
         return g_realGetSysColor(nIndex);     // trampoline, NOT ::GetSysColor (would self-recurse)
     }
 
     HBRUSH WINAPI HookGetSysColorBrush(int nIndex)
     {
-        COLORREF c{};
-        if (umbra::darkSysColor(nIndex, c))
-            return CachedBrush(nIndex, c);
+        if (!KeepSystemColor(nIndex))
+        {
+            COLORREF c{};
+            if (umbra::darkSysColor(nIndex, c))
+                return CachedBrush(nIndex, c);
+        }
         return g_realGetSysColorBrush(nIndex);
     }
 }
